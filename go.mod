@@ -12,7 +12,7 @@ require (
 	github.com/crossplane/crossplane/apis/v2 v2.6.0-rc.0
 	github.com/crossplane/upjet/v2 v2.5.1
 	github.com/pkg/errors v0.9.1
-	github.com/spf13/afero v1.16.0
+	github.com/spf13/afero v1.16.1
 	google.golang.org/grpc v1.85.0
 	k8s.io/api v0.37.3
 	k8s.io/apiextensions-apiserver v0.37.3
