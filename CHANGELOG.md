@@ -4,6 +4,16 @@
 
 ### Changed
 
+- `crossplane-runtime/v2` v2.5.0 -> v2.5.1. `crossplane/apis/v2` stays on v2.6.0-rc.0, as released in 1.2.0.
+- Libraries: Kubernetes libraries 0.37.4, grpc 1.86.0, OpenTelemetry 1.48.0, mergo 1.1.0, afero 1.16.1, x/tools 0.54.0.
+- Tooling and base image: Go 1.27.5, OpenTofu 1.13.14, golangci-lint 2.16.0, Buildx 0.39.1, Alpine 3.25.1.
+- `build/` synced with crossplane/build 748c24dd; Crossplane CLI 2.5.1, Crossplane 2.5.0 and kind 0.33.0 for end-to-end tests.
+- Pinned GitHub Actions updated; `golangci-lint-action` v10.0.0 is a major bump.
+
+## 1.2.0 - 2026-12-31
+
+### Changed
+
 - Terraform provider `supabase/supabase` 1.11.1 -> 1.13.0 (`Makefile`, publish workflow, schema and CRD regeneration). No CRD field was removed or retyped, and no managed resource was added.
 - `Project`: `databasePasswordSecretRef` is no longer required by CRD validation, because the Terraform provider now accepts either it or `databasePasswordWoSecretRef`. When creating a project, set exactly one of the two; a missing password is now reported by the reconcile instead of being rejected at admission.
 - Longer default Terraform timeouts upstream for project, branch, settings and third-party auth operations.
