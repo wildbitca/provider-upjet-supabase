@@ -15,7 +15,7 @@ import (
 
 type FunctionSecretsInitParameters struct {
 
-	// Project reference ID
+	// Reference ID of the project whose secrets this resource manages, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`. Changing it deletes the secrets from the old project and creates them in the new one.
 	// +crossplane:generate:reference:type=github.com/wildbitca/provider-upjet-supabase/apis/namespaced/project/v1alpha1.Project
 	ProjectRef *string `json:"projectRef,omitempty" tf:"project_ref,omitempty"`
 
@@ -33,10 +33,10 @@ type FunctionSecretsInitParameters struct {
 type FunctionSecretsObservation struct {
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Project reference ID
+	// Reference ID of the project whose secrets this resource manages, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`. Changing it deletes the secrets from the old project and creates them in the new one.
 	ProjectRef *string `json:"projectRef,omitempty" tf:"project_ref,omitempty"`
 
-	// Map of secret name to the SHA-256 hex digest of the secret value. Computed by the provider at plan time (when plaintext values are known) and updated after each apply.
+	// Map of each secret's name to the SHA-256 hash of its value, as hex.
 	// +mapType=granular
 	SecretDigests map[string]*string `json:"secretDigests,omitempty" tf:"secret_digests,omitempty"`
 
@@ -45,7 +45,7 @@ type FunctionSecretsObservation struct {
 
 type FunctionSecretsParameters struct {
 
-	// Project reference ID
+	// Reference ID of the project whose secrets this resource manages, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`. Changing it deletes the secrets from the old project and creates them in the new one.
 	// +crossplane:generate:reference:type=github.com/wildbitca/provider-upjet-supabase/apis/namespaced/project/v1alpha1.Project
 	// +kubebuilder:validation:Optional
 	ProjectRef *string `json:"projectRef,omitempty" tf:"project_ref,omitempty"`
@@ -64,26 +64,26 @@ type FunctionSecretsParameters struct {
 
 type SecretsInitParameters struct {
 
-	// Name of the secret. Must not start with the `SUPABASE_` prefix — such names are reserved internally by Supabase, cannot be created, updated, or deleted via the API, and are automatically filtered out from reads and imports.
+	// Environment variable name, up to 256 characters. Names that start with `SUPABASE_` are reserved by Supabase and are rejected when you apply. Renaming a secret deletes the old name and creates the new one.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// The plaintext secret value. After an import this field will be `null` because the Supabase API only returns SHA-256 digests — see the Import section below.
+	// Value of the secret, up to 24,576 characters. After an import it is unset until you add it to your configuration.
 	ValueSecretRef v2.LocalSecretKeySelector `json:"valueSecretRef" tf:"-"`
 }
 
 type SecretsObservation struct {
 
-	// Name of the secret. Must not start with the `SUPABASE_` prefix — such names are reserved internally by Supabase, cannot be created, updated, or deleted via the API, and are automatically filtered out from reads and imports.
+	// Environment variable name, up to 256 characters. Names that start with `SUPABASE_` are reserved by Supabase and are rejected when you apply. Renaming a secret deletes the old name and creates the new one.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 }
 
 type SecretsParameters struct {
 
-	// Name of the secret. Must not start with the `SUPABASE_` prefix — such names are reserved internally by Supabase, cannot be created, updated, or deleted via the API, and are automatically filtered out from reads and imports.
+	// Environment variable name, up to 256 characters. Names that start with `SUPABASE_` are reserved by Supabase and are rejected when you apply. Renaming a secret deletes the old name and creates the new one.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name" tf:"name,omitempty"`
 
-	// The plaintext secret value. After an import this field will be `null` because the Supabase API only returns SHA-256 digests — see the Import section below.
+	// Value of the secret, up to 24,576 characters. After an import it is unset until you add it to your configuration.
 	// +kubebuilder:validation:Optional
 	ValueSecretRef v2.LocalSecretKeySelector `json:"valueSecretRef" tf:"-"`
 }

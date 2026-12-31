@@ -73,13 +73,20 @@ spec:
               forProvider:
                 properties:
                   description:
-                    description: Description of the API key
+                    description: Free-text description of what the key is for. Changing
+                      it updates the key in place.
                     type: string
                   name:
-                    description: Name of the API key
+                    description: 'Name of the API key: 4 to 64 characters, made of
+                      lowercase letters, digits and underscores, starting with a letter
+                      or an underscore. `anon` and `service_role` are reserved for
+                      the legacy keys. Changing the name renames the key in place.'
                     type: string
                   projectRef:
-                    description: Project reference ID
+                    description: Reference ID of the project the key belongs to, for
+                      example `abcdefghijklmnopqrst`. Find it in the dashboard under
+                      **Project Settings** > **General**, or use the `id` of a `supabase_project`.
+                      Changing it replaces the key.
                     type: string
                   projectRefRef:
                     description: Reference to a Project in project to populate projectRef.
@@ -155,6 +162,12 @@ spec:
                             type: string
                         type: object
                     type: object
+                  type:
+                    description: 'Type of the API key: `secret` for server-side use,
+                      or `publishable` for use in browsers and apps. New keys are
+                      `secret` when `type` is not set. Changing `type` replaces the
+                      key; removing it from the configuration keeps the current type.'
+                    type: string
                 type: object
               initProvider:
                 description: |-
@@ -170,13 +183,20 @@ spec:
                   autoscaler.
                 properties:
                   description:
-                    description: Description of the API key
+                    description: Free-text description of what the key is for. Changing
+                      it updates the key in place.
                     type: string
                   name:
-                    description: Name of the API key
+                    description: 'Name of the API key: 4 to 64 characters, made of
+                      lowercase letters, digits and underscores, starting with a letter
+                      or an underscore. `anon` and `service_role` are reserved for
+                      the legacy keys. Changing the name renames the key in place.'
                     type: string
                   projectRef:
-                    description: Project reference ID
+                    description: Reference ID of the project the key belongs to, for
+                      example `abcdefghijklmnopqrst`. Find it in the dashboard under
+                      **Project Settings** > **General**, or use the `id` of a `supabase_project`.
+                      Changing it replaces the key.
                     type: string
                   projectRefRef:
                     description: Reference to a Project in project to populate projectRef.
@@ -252,6 +272,12 @@ spec:
                             type: string
                         type: object
                     type: object
+                  type:
+                    description: 'Type of the API key: `secret` for server-side use,
+                      or `publishable` for use in browsers and apps. New keys are
+                      `secret` when `type` is not set. Changing `type` replaces the
+                      key; removing it from the configuration keeps the current type.'
+                    type: string
                 type: object
               managementPolicies:
                 default:
@@ -350,24 +376,35 @@ spec:
               atProvider:
                 properties:
                   description:
-                    description: Description of the API key
+                    description: Free-text description of what the key is for. Changing
+                      it updates the key in place.
                     type: string
                   id:
                     type: string
                   name:
-                    description: Name of the API key
+                    description: 'Name of the API key: 4 to 64 characters, made of
+                      lowercase letters, digits and underscores, starting with a letter
+                      or an underscore. `anon` and `service_role` are reserved for
+                      the legacy keys. Changing the name renames the key in place.'
                     type: string
                   projectRef:
-                    description: Project reference ID
+                    description: Reference ID of the project the key belongs to, for
+                      example `abcdefghijklmnopqrst`. Find it in the dashboard under
+                      **Project Settings** > **General**, or use the `id` of a `supabase_project`.
+                      Changing it replaces the key.
                     type: string
                   secretJwtTemplate:
                     properties:
                       role:
-                        description: Role of the secret JWT template
+                        description: 'Postgres role the key acts as: `service_role`
+                          for secret keys. Null for publishable keys.'
                         type: string
                     type: object
                   type:
-                    description: Type of the API key
+                    description: 'Type of the API key: `secret` for server-side use,
+                      or `publishable` for use in browsers and apps. New keys are
+                      `secret` when `type` is not set. Changing `type` replaces the
+                      key; removing it from the configuration keeps the current type.'
                     type: string
                 type: object
               conditions:

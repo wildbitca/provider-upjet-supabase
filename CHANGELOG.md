@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Terraform provider `supabase/supabase` 1.11.1 -> 1.13.0 (`Makefile`, publish workflow, schema and CRD regeneration). No CRD field was removed or retyped, and no managed resource was added.
+- `Project`: `databasePasswordSecretRef` is no longer required by CRD validation, because the Terraform provider now accepts either it or `databasePasswordWoSecretRef`. When creating a project, set exactly one of the two; a missing password is now reported by the reconcile instead of being rejected at admission.
+- Longer default Terraform timeouts upstream for project, branch, settings and third-party auth operations.
+
+### Added
+
+- `Project`: `databasePasswordWoSecretRef` with `databasePasswordWoVersion` (write-only password, kept out of Terraform state) and `forceDestroy`.
+- `Function`: `verifyJwt`.
+- `Apikey`: `type` (`secret` or `publishable`).
+
+### Deprecated
+
+- `Branch`: `database.password` and `database.jwtSecret` are deprecated by the Terraform provider and will be removed in a future major version. The replacement is a Terraform ephemeral resource, which this provider does not expose.
+
+### Upstream behavior changes to review
+
+- `Project`: a change to `region` or `organizationId` now requires replacement. Upjet blocks the replacement, so the resource reports an error instead of being updated.
+- `Project`: `legacyApiKeysEnabled: false` is rejected when creating a project.
+- `Project` and `Branch`: unknown regions are rejected at plan time.
+- `Settings`: a `network` block now requires `restrictions` (use `[]` for none) and rejects duplicate CIDRs or CIDRs with host bits set.
+- `Apikey`: `name` must be 4 to 64 lowercase letters, digits or underscores, and not `anon` or `service_role`. Changing `type` requires replacement.
+
 ## 1.0.1 - 2026-11-10
 
 ### Fixed

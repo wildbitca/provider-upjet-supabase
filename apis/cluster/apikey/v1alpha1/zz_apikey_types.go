@@ -15,13 +15,13 @@ import (
 
 type ApikeyInitParameters struct {
 
-	// Description of the API key
+	// Free-text description of what the key is for. Changing it updates the key in place.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// Name of the API key
+	// Name of the API key: 4 to 64 characters, made of lowercase letters, digits and underscores, starting with a letter or an underscore. `anon` and `service_role` are reserved for the legacy keys. Changing the name renames the key in place.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// Project reference ID
+	// Reference ID of the project the key belongs to, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`. Changing it replaces the key.
 	// +crossplane:generate:reference:type=github.com/wildbitca/provider-upjet-supabase/apis/cluster/project/v1alpha1.Project
 	ProjectRef *string `json:"projectRef,omitempty" tf:"project_ref,omitempty"`
 
@@ -32,38 +32,41 @@ type ApikeyInitParameters struct {
 	// Selector for a Project in project to populate projectRef.
 	// +kubebuilder:validation:Optional
 	ProjectRefSelector *v2.Selector `json:"projectRefSelector,omitempty" tf:"-"`
+
+	// Type of the API key: `secret` for server-side use, or `publishable` for use in browsers and apps. New keys are `secret` when `type` is not set. Changing `type` replaces the key; removing it from the configuration keeps the current type.
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
 type ApikeyObservation struct {
 
-	// Description of the API key
+	// Free-text description of what the key is for. Changing it updates the key in place.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Name of the API key
+	// Name of the API key: 4 to 64 characters, made of lowercase letters, digits and underscores, starting with a letter or an underscore. `anon` and `service_role` are reserved for the legacy keys. Changing the name renames the key in place.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// Project reference ID
+	// Reference ID of the project the key belongs to, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`. Changing it replaces the key.
 	ProjectRef *string `json:"projectRef,omitempty" tf:"project_ref,omitempty"`
 
 	SecretJwtTemplate *SecretJwtTemplateObservation `json:"secretJwtTemplate,omitempty" tf:"secret_jwt_template,omitempty"`
 
-	// Type of the API key
+	// Type of the API key: `secret` for server-side use, or `publishable` for use in browsers and apps. New keys are `secret` when `type` is not set. Changing `type` replaces the key; removing it from the configuration keeps the current type.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
 type ApikeyParameters struct {
 
-	// Description of the API key
+	// Free-text description of what the key is for. Changing it updates the key in place.
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// Name of the API key
+	// Name of the API key: 4 to 64 characters, made of lowercase letters, digits and underscores, starting with a letter or an underscore. `anon` and `service_role` are reserved for the legacy keys. Changing the name renames the key in place.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// Project reference ID
+	// Reference ID of the project the key belongs to, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`. Changing it replaces the key.
 	// +crossplane:generate:reference:type=github.com/wildbitca/provider-upjet-supabase/apis/cluster/project/v1alpha1.Project
 	// +kubebuilder:validation:Optional
 	ProjectRef *string `json:"projectRef,omitempty" tf:"project_ref,omitempty"`
@@ -75,6 +78,10 @@ type ApikeyParameters struct {
 	// Selector for a Project in project to populate projectRef.
 	// +kubebuilder:validation:Optional
 	ProjectRefSelector *v2.Selector `json:"projectRefSelector,omitempty" tf:"-"`
+
+	// Type of the API key: `secret` for server-side use, or `publishable` for use in browsers and apps. New keys are `secret` when `type` is not set. Changing `type` replaces the key; removing it from the configuration keeps the current type.
+	// +kubebuilder:validation:Optional
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
 type SecretJwtTemplateInitParameters struct {
@@ -82,7 +89,7 @@ type SecretJwtTemplateInitParameters struct {
 
 type SecretJwtTemplateObservation struct {
 
-	// Role of the secret JWT template
+	// Postgres role the key acts as: `service_role` for secret keys. Null for publishable keys.
 	Role *string `json:"role,omitempty" tf:"role,omitempty"`
 }
 

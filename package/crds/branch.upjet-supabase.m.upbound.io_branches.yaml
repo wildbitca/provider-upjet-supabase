@@ -59,10 +59,14 @@ spec:
               forProvider:
                 properties:
                   gitBranch:
-                    description: Git branch
+                    description: Name of the Git branch the database branch is for,
+                      for example `develop`. It's also the branch's name in the dashboard.
+                      Changing it renames the branch in place.
                     type: string
                   parentProjectRef:
-                    description: Parent project ref
+                    description: Reference ID of the project to branch from, for example
+                      `abcdefghijklmnopqrst`. Find it in the dashboard under **Project
+                      Settings** > **General**, or use the `id` of a `supabase_project`.
                     type: string
                   parentProjectRefRef:
                     description: Reference to a Project in project to populate parentProjectRef.
@@ -145,10 +149,18 @@ spec:
                         type: object
                     type: object
                   persistent:
-                    description: Branch persistency
+                    description: Whether the branch is persistent. A persistent branch
+                      stays until you delete it, instead of being cleaned up with
+                      its Git branch, which suits long-lived environments such as
+                      staging. Defaults to `false`. Setting it to `true` fails on
+                      plans that don't include persistent branches.
                     type: boolean
                   region:
-                    description: Database region
+                    description: Region where the branch database runs, for example
+                      `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions)
+                      for the regions Supabase offers. A code that isn't on that list,
+                      such as `us-east1`, fails at plan time. If you leave it out,
+                      Supabase chooses the region.
                     type: string
                 type: object
               initProvider:
@@ -165,10 +177,14 @@ spec:
                   autoscaler.
                 properties:
                   gitBranch:
-                    description: Git branch
+                    description: Name of the Git branch the database branch is for,
+                      for example `develop`. It's also the branch's name in the dashboard.
+                      Changing it renames the branch in place.
                     type: string
                   parentProjectRef:
-                    description: Parent project ref
+                    description: Reference ID of the project to branch from, for example
+                      `abcdefghijklmnopqrst`. Find it in the dashboard under **Project
+                      Settings** > **General**, or use the `id` of a `supabase_project`.
                     type: string
                   parentProjectRefRef:
                     description: Reference to a Project in project to populate parentProjectRef.
@@ -251,10 +267,18 @@ spec:
                         type: object
                     type: object
                   persistent:
-                    description: Branch persistency
+                    description: Whether the branch is persistent. A persistent branch
+                      stays until you delete it, instead of being cleaned up with
+                      its Git branch, which suits long-lived environments such as
+                      staging. Defaults to `false`. Setting it to `true` fails on
+                      plans that don't include persistent branches.
                     type: boolean
                   region:
-                    description: Database region
+                    description: Region where the branch database runs, for example
+                      `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions)
+                      for the regions Supabase offers. A code that isn't on that list,
+                      such as `us-east1`, fails at plan time. If you leave it out,
+                      Supabase chooses the region.
                     type: string
                 type: object
               managementPolicies:
@@ -328,37 +352,53 @@ spec:
                   database:
                     properties:
                       host:
-                        description: Host
+                        description: Hostname of the branch database.
                         type: string
                       id:
-                        description: Branch project ref
+                        description: Reference ID of the branch's own project. A branch
+                          is a separate project, so pass this as `project_ref` to
+                          resources and data sources that should target the branch.
+                          It is not the same as `id`.
                         type: string
                       port:
-                        description: Port
+                        description: Port of the branch database.
                         type: number
                       status:
-                        description: Status
+                        description: Current status of the branch database, for example
+                          `ACTIVE_HEALTHY`. It is updated on every refresh.
                         type: string
                       user:
-                        description: User
+                        description: Database user to connect as.
                         type: string
                       version:
-                        description: Postgres version
+                        description: Postgres version of the branch database.
                         type: string
                     type: object
                   gitBranch:
-                    description: Git branch
+                    description: Name of the Git branch the database branch is for,
+                      for example `develop`. It's also the branch's name in the dashboard.
+                      Changing it renames the branch in place.
                     type: string
                   id:
                     type: string
                   parentProjectRef:
-                    description: Parent project ref
+                    description: Reference ID of the project to branch from, for example
+                      `abcdefghijklmnopqrst`. Find it in the dashboard under **Project
+                      Settings** > **General**, or use the `id` of a `supabase_project`.
                     type: string
                   persistent:
-                    description: Branch persistency
+                    description: Whether the branch is persistent. A persistent branch
+                      stays until you delete it, instead of being cleaned up with
+                      its Git branch, which suits long-lived environments such as
+                      staging. Defaults to `false`. Setting it to `true` fails on
+                      plans that don't include persistent branches.
                     type: boolean
                   region:
-                    description: Database region
+                    description: Region where the branch database runs, for example
+                      `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions)
+                      for the regions Supabase offers. A code that isn't on that list,
+                      such as `us-east1`, fails at plan time. If you leave it out,
+                      Supabase chooses the region.
                     type: string
                 type: object
               conditions:
