@@ -59,16 +59,30 @@ spec:
               forProvider:
                 properties:
                   entrypoint:
-                    description: Path to the function entrypoint file
+                    description: Path to the function's entrypoint file, for example
+                      `supabase/functions/hello/index.ts`. Only the file's base name
+                      is uploaded, so the entrypoint is deployed at the root of the
+                      function. Changing the path or the contents redeploys the function
+                      in place.
                     type: string
                   importMap:
-                    description: Path to the import map file
+                    description: Path to a [Deno import map](https://supabase.com/docs/guides/functions/dependencies)
+                      JSON file. Like the entrypoint, only its base name is uploaded.
+                      Changing the path or the contents redeploys the function in
+                      place.
                     type: string
                   name:
-                    description: Name of the function (defaults to slug if not specified)
+                    description: Display name shown in the dashboard. Defaults to
+                      `slug` when you don't set it. If you set it and later remove
+                      it, the previous name is kept. Changing it updates the function
+                      in place.
                     type: string
                   projectRef:
-                    description: Project ref
+                    description: Reference ID of the project to deploy the function
+                      to, for example `abcdefghijklmnopqrst`. Find it in the dashboard
+                      under **Project Settings** > **General**, or use the `id` of
+                      a `supabase_project`. Changing it deletes the function from
+                      the old project and deploys it to the new one.
                     type: string
                   projectRefRef:
                     description: Reference to a Project in project to populate projectRef.
@@ -151,13 +165,35 @@ spec:
                         type: object
                     type: object
                   slug:
-                    description: URL-friendly identifier for the function
+                    description: 'Identifier of the function, which also becomes its
+                      URL path: `https://<project_ref>.supabase.co/functions/v1/<slug>`.
+                      It must start with a letter and contain only letters, digits,
+                      hyphens and underscores. Changing it deletes the function and
+                      deploys a new one under the new slug, which changes the function''s
+                      URL.'
                     type: string
                   staticFiles:
-                    description: List of glob patterns for static files to include
+                    description: Glob patterns for extra files to upload with the
+                      function, such as templates or JSON data, for example `["${path.module}/functions/hello/*.json"]`.
+                      Patterns use Go's [`filepath.Match`](https://pkg.go.dev/path/filepath#Match)
+                      syntax, so `**` isn't supported, and a pattern that matches
+                      no files is silently ignored. Each matching file is uploaded
+                      under its full relative path. Modules that the entrypoint imports
+                      are not uploaded unless they match a pattern here, and a deployment
+                      that needs a module that wasn't uploaded fails with a bundling
+                      error. Changing the matched files or their contents redeploys
+                      the function in place.
                     items:
                       type: string
                     type: array
+                  verifyJwt:
+                    description: Whether incoming requests must carry a valid JWT.
+                      Set it to `false` for functions that are called without a Supabase
+                      JWT, such as webhook receivers that verify requests themselves.
+                      If you leave it out, a new function requires a JWT and an existing
+                      function keeps its current setting, including a change you made
+                      in the dashboard. Changing it deploys a new version of the function.
+                    type: boolean
                 type: object
               initProvider:
                 description: |-
@@ -173,16 +209,30 @@ spec:
                   autoscaler.
                 properties:
                   entrypoint:
-                    description: Path to the function entrypoint file
+                    description: Path to the function's entrypoint file, for example
+                      `supabase/functions/hello/index.ts`. Only the file's base name
+                      is uploaded, so the entrypoint is deployed at the root of the
+                      function. Changing the path or the contents redeploys the function
+                      in place.
                     type: string
                   importMap:
-                    description: Path to the import map file
+                    description: Path to a [Deno import map](https://supabase.com/docs/guides/functions/dependencies)
+                      JSON file. Like the entrypoint, only its base name is uploaded.
+                      Changing the path or the contents redeploys the function in
+                      place.
                     type: string
                   name:
-                    description: Name of the function (defaults to slug if not specified)
+                    description: Display name shown in the dashboard. Defaults to
+                      `slug` when you don't set it. If you set it and later remove
+                      it, the previous name is kept. Changing it updates the function
+                      in place.
                     type: string
                   projectRef:
-                    description: Project ref
+                    description: Reference ID of the project to deploy the function
+                      to, for example `abcdefghijklmnopqrst`. Find it in the dashboard
+                      under **Project Settings** > **General**, or use the `id` of
+                      a `supabase_project`. Changing it deletes the function from
+                      the old project and deploys it to the new one.
                     type: string
                   projectRefRef:
                     description: Reference to a Project in project to populate projectRef.
@@ -265,13 +315,35 @@ spec:
                         type: object
                     type: object
                   slug:
-                    description: URL-friendly identifier for the function
+                    description: 'Identifier of the function, which also becomes its
+                      URL path: `https://<project_ref>.supabase.co/functions/v1/<slug>`.
+                      It must start with a letter and contain only letters, digits,
+                      hyphens and underscores. Changing it deletes the function and
+                      deploys a new one under the new slug, which changes the function''s
+                      URL.'
                     type: string
                   staticFiles:
-                    description: List of glob patterns for static files to include
+                    description: Glob patterns for extra files to upload with the
+                      function, such as templates or JSON data, for example `["${path.module}/functions/hello/*.json"]`.
+                      Patterns use Go's [`filepath.Match`](https://pkg.go.dev/path/filepath#Match)
+                      syntax, so `**` isn't supported, and a pattern that matches
+                      no files is silently ignored. Each matching file is uploaded
+                      under its full relative path. Modules that the entrypoint imports
+                      are not uploaded unless they match a pattern here, and a deployment
+                      that needs a module that wasn't uploaded fails with a bundling
+                      error. Changing the matched files or their contents redeploys
+                      the function in place.
                     items:
                       type: string
                     type: array
+                  verifyJwt:
+                    description: Whether incoming requests must carry a valid JWT.
+                      Set it to `false` for functions that are called without a Supabase
+                      JWT, such as webhook receivers that verify requests themselves.
+                      If you leave it out, a new function requires a JWT and an existing
+                      function keeps its current setting, including a change you made
+                      in the dashboard. Changing it deploys a new version of the function.
+                    type: boolean
                 type: object
               managementPolicies:
                 default:
@@ -346,44 +418,88 @@ spec:
               atProvider:
                 properties:
                   checksum:
-                    description: SHA256 checksum of the deployed function bundle (remote)
+                    description: SHA-256 checksum of the bundle that Supabase stored
+                      for the deployed function.
                     type: string
                   createdAt:
-                    description: Timestamp when the function was created
+                    description: When the function was created, in milliseconds since
+                      the Unix epoch.
                     type: number
                   entrypoint:
-                    description: Path to the function entrypoint file
+                    description: Path to the function's entrypoint file, for example
+                      `supabase/functions/hello/index.ts`. Only the file's base name
+                      is uploaded, so the entrypoint is deployed at the root of the
+                      function. Changing the path or the contents redeploys the function
+                      in place.
                     type: string
                   id:
                     type: string
                   importMap:
-                    description: Path to the import map file
+                    description: Path to a [Deno import map](https://supabase.com/docs/guides/functions/dependencies)
+                      JSON file. Like the entrypoint, only its base name is uploaded.
+                      Changing the path or the contents redeploys the function in
+                      place.
                     type: string
                   localChecksum:
-                    description: SHA256 checksum of local source files before upload
+                    description: SHA-256 checksum of the local entrypoint, import
+                      map and static files, including their paths. It is empty after
+                      an import until the first apply, and shows as known after apply
+                      in a plan when a file path comes from another resource.
                     type: string
                   name:
-                    description: Name of the function (defaults to slug if not specified)
+                    description: Display name shown in the dashboard. Defaults to
+                      `slug` when you don't set it. If you set it and later remove
+                      it, the previous name is kept. Changing it updates the function
+                      in place.
                     type: string
                   projectRef:
-                    description: Project ref
+                    description: Reference ID of the project to deploy the function
+                      to, for example `abcdefghijklmnopqrst`. Find it in the dashboard
+                      under **Project Settings** > **General**, or use the `id` of
+                      a `supabase_project`. Changing it deletes the function from
+                      the old project and deploys it to the new one.
                     type: string
                   slug:
-                    description: URL-friendly identifier for the function
+                    description: 'Identifier of the function, which also becomes its
+                      URL path: `https://<project_ref>.supabase.co/functions/v1/<slug>`.
+                      It must start with a letter and contain only letters, digits,
+                      hyphens and underscores. Changing it deletes the function and
+                      deploys a new one under the new slug, which changes the function''s
+                      URL.'
                     type: string
                   staticFiles:
-                    description: List of glob patterns for static files to include
+                    description: Glob patterns for extra files to upload with the
+                      function, such as templates or JSON data, for example `["${path.module}/functions/hello/*.json"]`.
+                      Patterns use Go's [`filepath.Match`](https://pkg.go.dev/path/filepath#Match)
+                      syntax, so `**` isn't supported, and a pattern that matches
+                      no files is silently ignored. Each matching file is uploaded
+                      under its full relative path. Modules that the entrypoint imports
+                      are not uploaded unless they match a pattern here, and a deployment
+                      that needs a module that wasn't uploaded fails with a bundling
+                      error. Changing the matched files or their contents redeploys
+                      the function in place.
                     items:
                       type: string
                     type: array
                   status:
-                    description: Function deployment status
+                    description: Status of the function as reported by Supabase, for
+                      example `ACTIVE`.
                     type: string
                   updatedAt:
-                    description: Timestamp when the function was last updated
+                    description: When the function was last deployed, in milliseconds
+                      since the Unix epoch.
                     type: number
+                  verifyJwt:
+                    description: Whether incoming requests must carry a valid JWT.
+                      Set it to `false` for functions that are called without a Supabase
+                      JWT, such as webhook receivers that verify requests themselves.
+                      If you leave it out, a new function requires a JWT and an existing
+                      function keeps its current setting, including a change you made
+                      in the dashboard. Changing it deploys a new version of the function.
+                    type: boolean
                   version:
-                    description: Currently deployed function version
+                    description: Deployed version number. Supabase increments it each
+                      time the function is deployed.
                     type: number
                 type: object
               conditions:

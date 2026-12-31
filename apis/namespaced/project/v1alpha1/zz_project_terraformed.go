@@ -21,7 +21,7 @@ func (mg *Project) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this Project
 func (tr *Project) GetConnectionDetailsMapping() map[string]string {
-	return map[string]string{"database_password": "databasePasswordSecretRef"}
+	return map[string]string{"database_password": "databasePasswordSecretRef", "database_password_wo": "databasePasswordWoSecretRef"}
 }
 
 // GetObservation of this Project

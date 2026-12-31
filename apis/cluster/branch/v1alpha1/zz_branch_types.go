@@ -15,10 +15,10 @@ import (
 
 type BranchInitParameters struct {
 
-	// Git branch
+	// Name of the Git branch the database branch is for, for example `develop`. It's also the branch's name in the dashboard. Changing it renames the branch in place.
 	GitBranch *string `json:"gitBranch,omitempty" tf:"git_branch,omitempty"`
 
-	// Parent project ref
+	// Reference ID of the project to branch from, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`.
 	// +crossplane:generate:reference:type=github.com/wildbitca/provider-upjet-supabase/apis/cluster/project/v1alpha1.Project
 	ParentProjectRef *string `json:"parentProjectRef,omitempty" tf:"parent_project_ref,omitempty"`
 
@@ -30,38 +30,38 @@ type BranchInitParameters struct {
 	// +kubebuilder:validation:Optional
 	ParentProjectRefSelector *v2.Selector `json:"parentProjectRefSelector,omitempty" tf:"-"`
 
-	// Branch persistency
+	// Whether the branch is persistent. A persistent branch stays until you delete it, instead of being cleaned up with its Git branch, which suits long-lived environments such as staging. Defaults to `false`. Setting it to `true` fails on plans that don't include persistent branches.
 	Persistent *bool `json:"persistent,omitempty" tf:"persistent,omitempty"`
 
-	// Database region
+	// Region where the branch database runs, for example `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions) for the regions Supabase offers. A code that isn't on that list, such as `us-east1`, fails at plan time. If you leave it out, Supabase chooses the region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 }
 
 type BranchObservation struct {
 	Database *DatabaseObservation `json:"database,omitempty" tf:"database,omitempty"`
 
-	// Git branch
+	// Name of the Git branch the database branch is for, for example `develop`. It's also the branch's name in the dashboard. Changing it renames the branch in place.
 	GitBranch *string `json:"gitBranch,omitempty" tf:"git_branch,omitempty"`
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Parent project ref
+	// Reference ID of the project to branch from, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`.
 	ParentProjectRef *string `json:"parentProjectRef,omitempty" tf:"parent_project_ref,omitempty"`
 
-	// Branch persistency
+	// Whether the branch is persistent. A persistent branch stays until you delete it, instead of being cleaned up with its Git branch, which suits long-lived environments such as staging. Defaults to `false`. Setting it to `true` fails on plans that don't include persistent branches.
 	Persistent *bool `json:"persistent,omitempty" tf:"persistent,omitempty"`
 
-	// Database region
+	// Region where the branch database runs, for example `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions) for the regions Supabase offers. A code that isn't on that list, such as `us-east1`, fails at plan time. If you leave it out, Supabase chooses the region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 }
 
 type BranchParameters struct {
 
-	// Git branch
+	// Name of the Git branch the database branch is for, for example `develop`. It's also the branch's name in the dashboard. Changing it renames the branch in place.
 	// +kubebuilder:validation:Optional
 	GitBranch *string `json:"gitBranch,omitempty" tf:"git_branch,omitempty"`
 
-	// Parent project ref
+	// Reference ID of the project to branch from, for example `abcdefghijklmnopqrst`. Find it in the dashboard under **Project Settings** > **General**, or use the `id` of a `supabase_project`.
 	// +crossplane:generate:reference:type=github.com/wildbitca/provider-upjet-supabase/apis/cluster/project/v1alpha1.Project
 	// +kubebuilder:validation:Optional
 	ParentProjectRef *string `json:"parentProjectRef,omitempty" tf:"parent_project_ref,omitempty"`
@@ -74,11 +74,11 @@ type BranchParameters struct {
 	// +kubebuilder:validation:Optional
 	ParentProjectRefSelector *v2.Selector `json:"parentProjectRefSelector,omitempty" tf:"-"`
 
-	// Branch persistency
+	// Whether the branch is persistent. A persistent branch stays until you delete it, instead of being cleaned up with its Git branch, which suits long-lived environments such as staging. Defaults to `false`. Setting it to `true` fails on plans that don't include persistent branches.
 	// +kubebuilder:validation:Optional
 	Persistent *bool `json:"persistent,omitempty" tf:"persistent,omitempty"`
 
-	// Database region
+	// Region where the branch database runs, for example `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions) for the regions Supabase offers. A code that isn't on that list, such as `us-east1`, fails at plan time. If you leave it out, Supabase chooses the region.
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 }
@@ -88,22 +88,22 @@ type DatabaseInitParameters struct {
 
 type DatabaseObservation struct {
 
-	// Host
+	// Hostname of the branch database.
 	Host *string `json:"host,omitempty" tf:"host,omitempty"`
 
-	// Branch project ref
+	// Reference ID of the branch's own project. A branch is a separate project, so pass this as `project_ref` to resources and data sources that should target the branch. It is not the same as `id`.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Port
+	// Port of the branch database.
 	Port *float64 `json:"port,omitempty" tf:"port,omitempty"`
 
-	// Status
+	// Current status of the branch database, for example `ACTIVE_HEALTHY`. It is updated on every refresh.
 	Status *string `json:"status,omitempty" tf:"status,omitempty"`
 
-	// User
+	// Database user to connect as.
 	User *string `json:"user,omitempty" tf:"user,omitempty"`
 
-	// Postgres version
+	// Postgres version of the branch database.
 	Version *string `json:"version,omitempty" tf:"version,omitempty"`
 }
 

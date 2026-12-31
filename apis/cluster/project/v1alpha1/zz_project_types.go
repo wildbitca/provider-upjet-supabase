@@ -15,67 +15,101 @@ import (
 
 type ProjectInitParameters struct {
 
-	// Password for the project database
-	DatabasePasswordSecretRef v2.SecretKeySelector `json:"databasePasswordSecretRef" tf:"-"`
+	// Password for the project database. Must be at least 4 characters. Use a long, random value. Exactly one of `database_password` or `database_password_wo` must be set. Prefer `database_password_wo`, which keeps the password out of state. Changing it updates the database password in place.
+	DatabasePasswordSecretRef *v2.SecretKeySelector `json:"databasePasswordSecretRef,omitempty" tf:"-"`
 
-	// Desired instance size of the project
+	// Write-only password for the project database. Must be at least 4 characters. Exactly one of `database_password` or `database_password_wo` must be set. Pair it with `database_password_wo_version`, which is what triggers a rotation. Read the password from a secret manager, for example with an ephemeral resource, and save generated passwords there so clients can retrieve them.
+	DatabasePasswordWoSecretRef *v2.SecretKeySelector `json:"databasePasswordWoSecretRef,omitempty" tf:"-"`
+
+	// Version counter for `database_password_wo`. Increment it to rotate the database password. A write-only value is absent from state, so this counter is what the provider compares to detect a rotation. Switching from `database_password` or applying write-only configuration after import sends the configured password to the API on the next apply. Use the existing password to avoid disrupting clients.
+	DatabasePasswordWoVersion *float64 `json:"databasePasswordWoVersion,omitempty" tf:"database_password_wo_version,omitempty"`
+
+	// Defaults to `false`, in which case destroy fails until the project is ready.
+	ForceDestroy *bool `json:"forceDestroy,omitempty" tf:"force_destroy,omitempty"`
+
+	// Compute size of the project's database, which sets its CPU and memory. One of `nano`, `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge`, `4xlarge`, `8xlarge`, `12xlarge`, `16xlarge`, `24xlarge`, `24xlarge_optimized_memory`, `24xlarge_optimized_cpu`, `24xlarge_high_memory`, `48xlarge`, `48xlarge_optimized_memory`, `48xlarge_optimized_cpu` or `48xlarge_high_memory`. If you leave it out, Supabase chooses the size when it creates the project and the attribute reports it. Changing it resizes the project in place. A project with no compute add-on reports `nano`.
+	//
+	// -> **Plan requirements:** `nano` is the Free plan size and can only be set when a project is created. Paid plans can't create `nano` projects, and an existing project can't be resized to `nano`. Choose `micro` or larger. See [Compute and disk](https://supabase.com/docs/guides/platform/compute-and-disk).
 	InstanceSize *string `json:"instanceSize,omitempty" tf:"instance_size,omitempty"`
 
-	// Controls whether `anon` and `service_role` JWT-based api keys should be enabled. Please note: these keys are no longer recommended ([more information here](https://supabase.com/docs/guides/api/api-keys#why-are-anon-and-servicerole-jwt-based-keys-no-longer-recommended)).
+	// Whether the legacy `anon` and `service_role` JWT-based API keys are enabled. Supabase no longer recommends them: see [why](https://supabase.com/docs/guides/api/api-keys#why-are-anon-and-servicerole-jwt-based-keys-no-longer-recommended). Use `supabase_apikey` to manage publishable and secret keys instead. New projects start with the legacy keys disabled, and due to an API limitation you can't set this to `false` when creating a project.
 	LegacyAPIKeysEnabled *bool `json:"legacyApiKeysEnabled,omitempty" tf:"legacy_api_keys_enabled,omitempty"`
 
-	// Name of the project
+	// Name of the project, as shown in the dashboard. Changing it renames the project in place.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// Organization slug (found in the Supabase dashboard URL or organization settings)
+	// Slug of the organization that owns the project, the short identifier after `/org/` in the Supabase dashboard URL (also shown under **Organization Settings**).
 	OrganizationID *string `json:"organizationId,omitempty" tf:"organization_id,omitempty"`
 
-	// Region where the project is located
+	// Region where the project's database runs, for example `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions) for the regions Supabase offers. A code that isn't on that list, such as `us-east1`, fails at plan time.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 }
 
 type ProjectObservation struct {
+
+	// Version counter for `database_password_wo`. Increment it to rotate the database password. A write-only value is absent from state, so this counter is what the provider compares to detect a rotation. Switching from `database_password` or applying write-only configuration after import sends the configured password to the API on the next apply. Use the existing password to avoid disrupting clients.
+	DatabasePasswordWoVersion *float64 `json:"databasePasswordWoVersion,omitempty" tf:"database_password_wo_version,omitempty"`
+
+	// Defaults to `false`, in which case destroy fails until the project is ready.
+	ForceDestroy *bool `json:"forceDestroy,omitempty" tf:"force_destroy,omitempty"`
+
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Desired instance size of the project
+	// Compute size of the project's database, which sets its CPU and memory. One of `nano`, `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge`, `4xlarge`, `8xlarge`, `12xlarge`, `16xlarge`, `24xlarge`, `24xlarge_optimized_memory`, `24xlarge_optimized_cpu`, `24xlarge_high_memory`, `48xlarge`, `48xlarge_optimized_memory`, `48xlarge_optimized_cpu` or `48xlarge_high_memory`. If you leave it out, Supabase chooses the size when it creates the project and the attribute reports it. Changing it resizes the project in place. A project with no compute add-on reports `nano`.
+	//
+	// -> **Plan requirements:** `nano` is the Free plan size and can only be set when a project is created. Paid plans can't create `nano` projects, and an existing project can't be resized to `nano`. Choose `micro` or larger. See [Compute and disk](https://supabase.com/docs/guides/platform/compute-and-disk).
 	InstanceSize *string `json:"instanceSize,omitempty" tf:"instance_size,omitempty"`
 
-	// Controls whether `anon` and `service_role` JWT-based api keys should be enabled. Please note: these keys are no longer recommended ([more information here](https://supabase.com/docs/guides/api/api-keys#why-are-anon-and-servicerole-jwt-based-keys-no-longer-recommended)).
+	// Whether the legacy `anon` and `service_role` JWT-based API keys are enabled. Supabase no longer recommends them: see [why](https://supabase.com/docs/guides/api/api-keys#why-are-anon-and-servicerole-jwt-based-keys-no-longer-recommended). Use `supabase_apikey` to manage publishable and secret keys instead. New projects start with the legacy keys disabled, and due to an API limitation you can't set this to `false` when creating a project.
 	LegacyAPIKeysEnabled *bool `json:"legacyApiKeysEnabled,omitempty" tf:"legacy_api_keys_enabled,omitempty"`
 
-	// Name of the project
+	// Name of the project, as shown in the dashboard. Changing it renames the project in place.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// Organization slug (found in the Supabase dashboard URL or organization settings)
+	// Slug of the organization that owns the project, the short identifier after `/org/` in the Supabase dashboard URL (also shown under **Organization Settings**).
 	OrganizationID *string `json:"organizationId,omitempty" tf:"organization_id,omitempty"`
 
-	// Region where the project is located
+	// Region where the project's database runs, for example `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions) for the regions Supabase offers. A code that isn't on that list, such as `us-east1`, fails at plan time.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 }
 
 type ProjectParameters struct {
 
-	// Password for the project database
+	// Password for the project database. Must be at least 4 characters. Use a long, random value. Exactly one of `database_password` or `database_password_wo` must be set. Prefer `database_password_wo`, which keeps the password out of state. Changing it updates the database password in place.
 	// +kubebuilder:validation:Optional
-	DatabasePasswordSecretRef v2.SecretKeySelector `json:"databasePasswordSecretRef" tf:"-"`
+	DatabasePasswordSecretRef *v2.SecretKeySelector `json:"databasePasswordSecretRef,omitempty" tf:"-"`
 
-	// Desired instance size of the project
+	// Write-only password for the project database. Must be at least 4 characters. Exactly one of `database_password` or `database_password_wo` must be set. Pair it with `database_password_wo_version`, which is what triggers a rotation. Read the password from a secret manager, for example with an ephemeral resource, and save generated passwords there so clients can retrieve them.
+	// +kubebuilder:validation:Optional
+	DatabasePasswordWoSecretRef *v2.SecretKeySelector `json:"databasePasswordWoSecretRef,omitempty" tf:"-"`
+
+	// Version counter for `database_password_wo`. Increment it to rotate the database password. A write-only value is absent from state, so this counter is what the provider compares to detect a rotation. Switching from `database_password` or applying write-only configuration after import sends the configured password to the API on the next apply. Use the existing password to avoid disrupting clients.
+	// +kubebuilder:validation:Optional
+	DatabasePasswordWoVersion *float64 `json:"databasePasswordWoVersion,omitempty" tf:"database_password_wo_version,omitempty"`
+
+	// Defaults to `false`, in which case destroy fails until the project is ready.
+	// +kubebuilder:validation:Optional
+	ForceDestroy *bool `json:"forceDestroy,omitempty" tf:"force_destroy,omitempty"`
+
+	// Compute size of the project's database, which sets its CPU and memory. One of `nano`, `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge`, `4xlarge`, `8xlarge`, `12xlarge`, `16xlarge`, `24xlarge`, `24xlarge_optimized_memory`, `24xlarge_optimized_cpu`, `24xlarge_high_memory`, `48xlarge`, `48xlarge_optimized_memory`, `48xlarge_optimized_cpu` or `48xlarge_high_memory`. If you leave it out, Supabase chooses the size when it creates the project and the attribute reports it. Changing it resizes the project in place. A project with no compute add-on reports `nano`.
+	//
+	// -> **Plan requirements:** `nano` is the Free plan size and can only be set when a project is created. Paid plans can't create `nano` projects, and an existing project can't be resized to `nano`. Choose `micro` or larger. See [Compute and disk](https://supabase.com/docs/guides/platform/compute-and-disk).
 	// +kubebuilder:validation:Optional
 	InstanceSize *string `json:"instanceSize,omitempty" tf:"instance_size,omitempty"`
 
-	// Controls whether `anon` and `service_role` JWT-based api keys should be enabled. Please note: these keys are no longer recommended ([more information here](https://supabase.com/docs/guides/api/api-keys#why-are-anon-and-servicerole-jwt-based-keys-no-longer-recommended)).
+	// Whether the legacy `anon` and `service_role` JWT-based API keys are enabled. Supabase no longer recommends them: see [why](https://supabase.com/docs/guides/api/api-keys#why-are-anon-and-servicerole-jwt-based-keys-no-longer-recommended). Use `supabase_apikey` to manage publishable and secret keys instead. New projects start with the legacy keys disabled, and due to an API limitation you can't set this to `false` when creating a project.
 	// +kubebuilder:validation:Optional
 	LegacyAPIKeysEnabled *bool `json:"legacyApiKeysEnabled,omitempty" tf:"legacy_api_keys_enabled,omitempty"`
 
-	// Name of the project
+	// Name of the project, as shown in the dashboard. Changing it renames the project in place.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// Organization slug (found in the Supabase dashboard URL or organization settings)
+	// Slug of the organization that owns the project, the short identifier after `/org/` in the Supabase dashboard URL (also shown under **Organization Settings**).
 	// +kubebuilder:validation:Optional
 	OrganizationID *string `json:"organizationId,omitempty" tf:"organization_id,omitempty"`
 
-	// Region where the project is located
+	// Region where the project's database runs, for example `us-east-1`. See [Regions](https://supabase.com/docs/guides/platform/regions) for the regions Supabase offers. A code that isn't on that list, such as `us-east1`, fails at plan time.
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 }
@@ -116,7 +150,6 @@ type ProjectStatus struct {
 type Project struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
-	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.databasePasswordSecretRef)",message="spec.forProvider.databasePasswordSecretRef is a required parameter"
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.name) || (has(self.initProvider) && has(self.initProvider.name))",message="spec.forProvider.name is a required parameter"
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.organizationId) || (has(self.initProvider) && has(self.initProvider.organizationId))",message="spec.forProvider.organizationId is a required parameter"
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.region) || (has(self.initProvider) && has(self.initProvider.region))",message="spec.forProvider.region is a required parameter"
