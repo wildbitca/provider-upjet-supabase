@@ -7,6 +7,12 @@
 - Terraform provider `supabase/supabase` 1.11.1 -> 1.13.0 (`Makefile`, publish workflow, schema and CRD regeneration). No CRD field was removed or retyped, and no managed resource was added.
 - `Project`: `databasePasswordSecretRef` is no longer required by CRD validation, because the Terraform provider now accepts either it or `databasePasswordWoSecretRef`. When creating a project, set exactly one of the two; a missing password is now reported by the reconcile instead of being rejected at admission.
 - Longer default Terraform timeouts upstream for project, branch, settings and third-party auth operations.
+- Dependencies, as merged to `main` since v1.1.1:
+  - `crossplane-runtime` 2.4.3 -> 2.5.0
+  - `crossplane/apis` 2.4.3 -> 2.6.0-rc.0
+  - `k8s.io` libraries 0.37.2 -> 0.37.3
+  - `afero` 1.15.0 -> 1.16.0
+  - Base image `alpine` 3.23.3 -> 3.24.4, now pinned by digest
 
 ### Added
 
@@ -23,6 +29,7 @@
 - `Project`: a change to `region` or `organizationId` now requires replacement. Upjet blocks the replacement, so the resource reports an error instead of being updated.
 - `Project`: `legacyApiKeysEnabled: false` is rejected when creating a project.
 - `Project` and `Branch`: unknown regions are rejected at plan time.
+- `FunctionSecrets`: duplicate secret names in `secrets` are rejected at plan time.
 - `Settings`: a `network` block now requires `restrictions` (use `[]` for none) and rejects duplicate CIDRs or CIDRs with host bits set.
 - `Apikey`: `name` must be 4 to 64 lowercase letters, digits or underscores, and not `anon` or `service_role`. Changing `type` requires replacement.
 
